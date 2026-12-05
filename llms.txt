@@ -1,0 +1,92 @@
+# dot_files
+
+> Zsh, Neovim and terminal configuration (Ghostty, WezTerm, Kitty, Alacritty, iTerm2), kept in one repo and symlinked into place. The full install targets Linux; on macOS only the Neovim config and iTerm2 profile are meant to be used. This file tells a coding agent how to install it for a user.
+
+Repository: https://github.com/Zayan-Mohamed/dot_files
+
+## Rules for the agent
+
+- Ask the user before any step that deletes or replaces their files, and show them what will be replaced.
+- `scripts/install.sh` runs `rm -rf` on every link target (`~/.zshrc`, `~/.zshenv`, `~/.bashrc`, `~/.gitconfig`, `~/.p10k.zsh`, `~/.aliases`, `~/scripts`, and `~/.config/<name>` for each folder in `config/`). It makes no backups. Back these up first.
+- Do not run `scripts/install.sh` on macOS. `home/.zshrc` and `config/ghostty/config` contain Linux paths. Follow the macOS section instead.
+- The repo must be cloned to exactly `~/dot_files`. The scripts hard-code that path.
+- Unless the user is the repo owner (GitHub user Zayan-Mohamed), complete "Make .gitconfig yours" before running `install.sh`. Otherwise their commits are attributed to the owner and fail GPG signing, and plugin downloads fail without a GitHub SSH key.
+- Stop and report to the user if any verification step fails. Do not work around it silently.
+
+## Linux install
+
+1. Check prerequisites: `git`, `zsh`, `curl`. Install missing ones with the system package manager (for example `sudo apt install git zsh curl`).
+2. Install Oh My Zsh if `~/.oh-my-zsh` does not exist:
+   `sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended`
+3. Clone over HTTPS (works without an SSH key): `git clone https://github.com/Zayan-Mohamed/dot_files.git ~/dot_files`. If the user has their own fork, clone that instead.
+4. Back up existing files. List what exists first and confirm with the user:
+   ```bash
+   B=~/dotfiles-backup-$(date +%Y%m%d%H%M%S); mkdir -p "$B"
+   for f in ~/.zshrc ~/.zshenv ~/.bashrc ~/.gitconfig ~/.p10k.zsh ~/.aliases ~/scripts; do [ -e "$f" ] && cp -a "$f" "$B"/; done
+   for d in ~/dot_files/config/*/ ~/dot_files/config/starship.toml; do n=$(basename "$d"); [ -e ~/.config/"$n" ] && cp -a ~/.config/"$n" "$B"/; done
+   echo "Backed up to $B"
+   ```
+5. If the user is not the repo owner, do "Make .gitconfig yours" now.
+6. Run `~/dot_files/scripts/install.sh`. It links configs and installs the Powerlevel10k theme and the Zsh plugins zsh-autosuggestions, zsh-syntax-highlighting, zsh-history-substring-search and zsh-autopair into `${ZSH_CUSTOM:-~/.oh-my-zsh/custom}`.
+7. Set zsh as the login shell if it isn't: `chsh -s "$(command -v zsh)"` (asks for the user's password; let the user run it).
+8. Install the font: JetBrainsMono Nerd Font from https://www.nerdfonts.com/font-downloads, unzipped into `~/.local/share/fonts`, then `fc-cache -f`.
+9. Optional: Neovim setup (below).
+10. Verify (see "Verify").
+
+## Make .gitconfig yours
+
+Edit `~/dot_files/home/.gitconfig` in the user's clone before running `install.sh`:
+
+- In `[user]`: set `name` and `email` to the user's values (ask them). Delete `signingkey`, or replace it with the user's own GPG key ID.
+- If the user has no GPG signing key: delete the `[commit]` section with `gpgsign = true`, the `[tag]` section with `gpgsign = true`, and the `[gpg]` section.
+- Delete the `[url "git@github.com:"]` section with `insteadOf = https://github.com/`, unless the user has an SSH key on GitHub and wants all GitHub traffic over SSH.
+- Delete the `[coderabbit]` section (machine-specific ID).
+- Delete the `[includeIf "gitdir:~/work/"]` section unless the user has `~/work/.gitconfig-work`.
+- Keep the aliases and other settings.
+
+## macOS install
+
+Only link the parts that work on macOS. Back up first, as above.
+
+1. Clone: `git clone https://github.com/Zayan-Mohamed/dot_files.git ~/dot_files`
+2. Neovim: `mv ~/.config/nvim ~/.config/nvim.bak 2>/dev/null; ln -s ~/dot_files/config/nvim ~/.config/nvim`, then do "Neovim setup".
+3. iTerm2 (only if installed or wanted):
+   ```bash
+   brew install --cask font-jetbrains-mono-nerd-font
+   mkdir -p ~/Library/Application\ Support/iTerm2/DynamicProfiles
+   ln -s ~/dot_files/config/iterm2/zayan-profile.json ~/Library/Application\ Support/iTerm2/DynamicProfiles/zayan-profile.json
+   ```
+   The profile shows a badge with the owner's name ("Zayan Faisal"). For anyone else, change `"Badge Text"` in `config/iterm2/zayan-profile.json` to the user's name or to an empty string. The `"Semantic History"` entry points at `/Users/zayanfaisal/dot_files/scripts/iterm_open_in_nvim.sh`; change that path to the user's `~/dot_files` (absolute path).
+   Then tell the user to quit iTerm2 (Cmd-Q), reopen it, and set the profile as default: Settings > Profiles > "Zayan (Ghostty)" > Other Actions > Set as Default.
+4. Starship (optional): `ln -s ~/dot_files/config/starship.toml ~/.config/starship.toml`.
+
+## Neovim setup
+
+Requires Neovim 0.12.5 (other versions work but print a warning on startup; to silence it, set `expected_version` in `config/nvim/init.lua` to the installed version).
+
+1. Python provider (needed by UltiSnips). Requires `uv` (https://docs.astral.sh/uv/):
+   ```bash
+   uv venv ~/.local/share/nvim/python-host
+   uv pip install --python ~/.local/share/nvim/python-host/bin/python pynvim
+   ```
+2. Language servers (Homebrew works on Linux and macOS):
+   ```bash
+   brew install lua-language-server pyright ruff bash-language-server yaml-language-server
+   npm install -g vim-language-server
+   ```
+3. Install plugins headlessly: `nvim --headless "+Lazy! restore" +qa`. If a clone fails with `Permission denied (publickey)`, the `.gitconfig` SSH rewrite is active and the user has no SSH key loaded; see "Make .gitconfig yours".
+
+## Verify
+
+- Linux: `~/scripts/health_check.sh` reports no broken symlinks.
+- `zsh -i -c 'echo ok'` prints `ok` with no errors.
+- `nvim --headless "+checkhealth provider" "+qa"` finishes without errors, and starting `nvim` shows no error messages.
+- `ls -l ~/.config/nvim` points to `~/dot_files/config/nvim`.
+- Report the backup location and anything that was skipped to the user.
+
+## Docs
+
+- [README](https://github.com/Zayan-Mohamed/dot_files/blob/main/README.md): full explanation of every step
+- [QUICKSTART](https://github.com/Zayan-Mohamed/dot_files/blob/main/QUICKSTART.md): short Linux setup and aliases
+- [DEPENDENCIES](https://github.com/Zayan-Mohamed/dot_files/blob/main/DEPENDENCIES.md): required and optional tools with install commands
+- [NVIM_KEYBINDINGS](https://github.com/Zayan-Mohamed/dot_files/blob/main/NVIM_KEYBINDINGS.md): Neovim keybindings
