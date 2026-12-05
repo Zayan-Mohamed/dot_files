@@ -20,8 +20,8 @@ Run `~/scripts/check_tools.sh` to see what's missing on the current machine.
 
 | Name | Installed by | Install manually |
 | --- | --- | --- |
-| Powerlevel10k | nothing | `git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/themes/powerlevel10k` |
-| zsh-autosuggestions | nothing | `git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions` |
+| Powerlevel10k | `install.sh` | |
+| zsh-autosuggestions | `install.sh` | |
 | zsh-syntax-highlighting | `install.sh` | |
 | zsh-history-substring-search | `install.sh` | |
 | zsh-autopair | `install.sh` | |

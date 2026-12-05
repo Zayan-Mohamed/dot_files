@@ -24,18 +24,9 @@ git clone git@github.com:Zayan-Mohamed/dot_files.git ~/dot_files
 up. Copy anything you want to keep (`~/.zshrc`, `~/.gitconfig`,
 `~/.config/nvim`) first.
 
-## 3. Install what the scripts don't
+This also installs the Powerlevel10k theme and the Zsh plugins `.zshrc` uses.
 
-`.zshrc` uses Powerlevel10k and zsh-autosuggestions, which `install.sh` does
-not install:
-
-```bash
-ZSH_CUSTOM=${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}
-git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$ZSH_CUSTOM/themes/powerlevel10k"
-git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
-```
-
-## 4. Start a new shell and check
+## 3. Start a new shell and check
 
 ```bash
 exec zsh
@@ -83,8 +74,7 @@ immediately. Commit them from there.
 ## If something is wrong
 
 - Broken links: run `~/dot_files/scripts/install.sh` again.
-- Missing Zsh plugins: run `~/dot_files/scripts/install_zsh_plugins.sh`, then
-  repeat step 3.
+- Missing Zsh plugins or theme: run `~/dot_files/scripts/install_zsh_plugins.sh`.
 - Neovim errors: run `:checkhealth` inside Neovim, and see Troubleshooting in
   the [README](./README.md#troubleshooting).
 - `Permission denied` running a script: `chmod +x ~/dot_files/scripts/*.sh`.

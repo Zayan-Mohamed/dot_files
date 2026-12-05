@@ -30,6 +30,21 @@ anything there.
 
 The full list of optional tools is in [DEPENDENCIES.md](./DEPENDENCIES.md).
 
+`home/.gitconfig` contains my name, email and GPG signing key. If you're not
+me, edit it in your clone before installing (the agent instructions below
+cover this).
+
+## Install with an AI agent
+
+[`llms.txt`](./llms.txt) has step-by-step instructions written for coding
+agents (Claude Code, Cursor, Codex and similar), including backups, the macOS
+differences and the `.gitconfig` changes. Paste this into your agent:
+
+```
+Read https://raw.githubusercontent.com/Zayan-Mohamed/dot_files/main/llms.txt
+and install these dotfiles for me. Ask before replacing any of my files.
+```
+
 ## Install (Linux)
 
 1. Clone into `~/dot_files`. The scripts assume this exact path.
@@ -48,19 +63,11 @@ The full list of optional tools is in [DEPENDENCIES.md](./DEPENDENCIES.md).
    ~/dot_files/scripts/install.sh
    ```
 
-   It links everything in the table above and installs the Oh My Zsh plugins
-   `zsh-syntax-highlighting`, `zsh-history-substring-search` and
-   `zsh-autopair`. It is safe to run again.
+   It links everything in the table above and installs the Powerlevel10k theme
+   and the Oh My Zsh plugins `zsh-autosuggestions`, `zsh-syntax-highlighting`,
+   `zsh-history-substring-search` and `zsh-autopair`. It is safe to run again.
 
-4. Install the prompt theme and the one plugin `install.sh` doesn't handle:
-
-   ```bash
-   ZSH_CUSTOM=${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}
-   git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$ZSH_CUSTOM/themes/powerlevel10k"
-   git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
-   ```
-
-5. Start a new shell and check the result:
+4. Start a new shell and check the result:
 
    ```bash
    exec zsh
@@ -170,7 +177,7 @@ configuration.
 
 | Script | What it does |
 | --- | --- |
-| `install.sh` | Links configs, dotfiles, aliases and `~/scripts`; installs three Zsh plugins |
+| `install.sh` | Links configs, dotfiles, aliases and `~/scripts`; installs Zsh plugins and Powerlevel10k |
 | `update.sh` | Copies unlinked system configs back into the repo, with backups |
 | `install_zsh_plugins.sh` | Installs missing Oh My Zsh plugins (run by `install.sh`) |
 | `health_check.sh` | Reports broken symlinks and missing dependencies |
