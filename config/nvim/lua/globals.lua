@@ -28,6 +28,8 @@ vim.g.loaded_node_provider = 0 -- Disable node provider
 local function find_python3_host()
   -- Try system Python locations first (avoid venv/virtualenv)
   local python_candidates = {
+    -- dedicated venv: uv venv ~/.local/share/nvim/python-host && uv pip install --python ~/.local/share/nvim/python-host/bin/python pynvim
+    vim.fn.stdpath('data') .. '/python-host/bin/python',
     '/usr/bin/python3',
     '/usr/local/bin/python3',
     vim.fn.expand('~/miniconda3/bin/python3'),
