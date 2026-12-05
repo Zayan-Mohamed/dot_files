@@ -1,253 +1,205 @@
 # dot_files
 
-![OS](https://img.shields.io/badge/os-linux-blue)
-![Shell](https://img.shields.io/badge/shell-zsh-green)
-![Editor](https://img.shields.io/badge/editor-neovim-57A143)
-![License](https://img.shields.io/badge/license-MIT-black)
+My shell, editor and terminal configuration. Files live in this repo and are
+symlinked into place, so editing a config on the machine edits it in the repo.
 
-A fully reproducible Linux development environment built around symlinks.
+The full setup (`scripts/install.sh`) targets Linux. On macOS I only use the
+Neovim config and the iTerm2 profile; see [macOS](#macos) before running
+anything there.
 
-This repository manages everything in `~/.config` and essential dotfiles in `~`, all tracked in one place and safely symlinked back to the system.  
-The goal is simple: clone the repo, run one script, and get _your exact setup_ every time.
+## What's in here
 
-No manual copying. No drift. No mystery state.
+| Path | Linked to | Contents |
+| --- | --- | --- |
+| `config/nvim/` | `~/.config/nvim` | Neovim config (lazy.nvim, LSP, fzf-lua, treesitter) |
+| `config/ghostty/`, `kitty/`, `alacritty/`, `wezterm/` | `~/.config/<name>` | Terminal configs |
+| `config/iterm2/zayan-profile.json` | iTerm2 DynamicProfiles (manual, macOS) | iTerm2 profile |
+| `config/starship.toml` | `~/.config/starship.toml` | Starship prompt |
+| `home/` | `~/` | `.zshrc`, `.zshenv`, `.bashrc`, `.gitconfig`, `.p10k.zsh` |
+| `shell/linux_aliases.sh` | `~/.aliases` | Shell aliases |
+| `shell/prompt_switcher.sh` | sourced by `.zshrc` | `toggle` between Starship and Powerlevel10k |
+| `scripts/` | `~/scripts` | Install, update and check scripts |
 
----
+## Requirements
 
-### What this repo gives you
+- git, zsh, [Oh My Zsh](https://ohmyz.sh/)
+- Neovim 0.12.5 (other versions work but print a warning on startup)
+- A Nerd Font: JetBrainsMono Nerd Font is what the terminal configs expect
+- An SSH key added to your GitHub account. `home/.gitconfig` rewrites every
+  `https://github.com/` URL to SSH, so plugin installs fail without one.
 
-- A clean, versioned `~/.config`
-- Predictable dotfiles in `~`
-- Idempotent install and update scripts
-- Health checks to catch broken symlinks
-- A heavily tuned Neovim setup with documentation
-- A Zsh environment that feels fast, safe, and modern
+The full list of optional tools is in [DEPENDENCIES.md](./DEPENDENCIES.md).
 
-## ⭐ Recent Enhancements
+## Install (Linux)
 
-### 🚀 Starship Prompt Integration
+1. Clone into `~/dot_files`. The scripts assume this exact path.
 
-This dotfiles setup now includes **[Starship](https://starship.rs/)**, a blazing-fast, cross-shell prompt written in Rust! It works alongside Powerlevel10k, giving you the flexibility to switch between themes instantly.
+   ```bash
+   git clone git@github.com:Zayan-Mohamed/dot_files.git ~/dot_files
+   ```
 
-**Why Starship?**
+2. Back up anything you want to keep. `install.sh` **deletes** existing files
+   at each target (`~/.zshrc`, `~/.gitconfig`, `~/.config/nvim`, `~/scripts`
+   and so on) before linking. It does not make backups.
 
-- ⚡ **Blazing Fast** - Written in Rust for maximum performance
-- 🎨 **Beautiful** - Rich colors, icons, and 40+ language/tool detections
-- 🔧 **Customizable** - Simple TOML configuration
-- 🔀 **Cross-Shell** - Works with Zsh, Bash, Fish, PowerShell, and more
-- 📦 **Comprehensive** - Auto-detects Git, Docker, Cloud providers, and more
+3. Run the installer:
 
-### 🔄 Switching Between Prompts
+   ```bash
+   ~/dot_files/scripts/install.sh
+   ```
 
-Built-in toggle mechanism makes switching effortless:
+   It links everything in the table above and installs the Oh My Zsh plugins
+   `zsh-syntax-highlighting`, `zsh-history-substring-search` and
+   `zsh-autopair`. It is safe to run again.
 
-| Command           | Description                               |
-| ----------------- | ----------------------------------------- |
-| `toggle`          | Toggle between Starship and Powerlevel10k |
-| `toggle starship` | Switch to Starship                        |
-| `toggle p10k`     | Switch to Powerlevel10k                   |
-| `check-prompt`    | Check which prompt is currently active    |
+4. Install the prompt theme and the one plugin `install.sh` doesn't handle:
 
-**Quick Start:**
+   ```bash
+   ZSH_CUSTOM=${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}
+   git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$ZSH_CUSTOM/themes/powerlevel10k"
+   git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
+   ```
+
+5. Start a new shell and check the result:
+
+   ```bash
+   exec zsh
+   ~/scripts/health_check.sh   # broken symlinks, missing essentials
+   ~/scripts/check_tools.sh    # optional CLI tools and how to install them
+   ```
+
+## macOS
+
+Don't run `install.sh` on a Mac. `home/.zshrc` and `config/ghostty/config`
+contain Linux paths (Linuxbrew, `/usr/bin/zsh`) and would replace working
+macOS configs. Link the pieces you want by hand instead.
+
+**Neovim**
 
 ```bash
-# Install Starship
-curl -sS https://starship.rs/install.sh | sh
+mv ~/.config/nvim ~/.config/nvim.bak 2>/dev/null
+ln -s ~/dot_files/config/nvim ~/.config/nvim
+```
 
-# Switch to Starship
+**iTerm2**
+
+```bash
+brew install --cask font-jetbrains-mono-nerd-font
+ln -s ~/dot_files/config/iterm2/zayan-profile.json \
+  ~/Library/Application\ Support/iTerm2/DynamicProfiles/zayan-profile.json
+```
+
+Then in iTerm2: Settings (`⌘,`) > Profiles > select **Zayan (Ghostty)** >
+Other Actions > Set as Default.
+
+The profile mirrors the Ghostty config (Blue Matrix / dayfox colors that follow
+the system appearance, JetBrainsMono 12, 10px padding) and adds:
+
+- A "Zayan Faisal" badge in the top-right of each pane
+- Windows open maximized
+- A status bar with directory, git branch, CPU, memory and clock
+- Shell integration, loaded automatically: `⌘⇧↑`/`⌘⇧↓` jump between
+  commands, `⌘⇧A` selects the last command's output, `⌥⌘A` notifies you when
+  the running command finishes
+- A drop-down terminal on `⌃`` (the "Zayan (Drop-down)" profile)
+- `⌘`-click a file path to open it in Neovim at that line
+  (`scripts/iterm_open_in_nvim.sh`)
+- `⌃h/j/k/l` to move between split panes
+
+iTerm2 only rereads the profile after a restart (`⌘Q` and reopen), because it
+doesn't notice edits made through the symlink. If you check out a commit that
+doesn't have the profile file, iTerm2 drops it and resets your default profile;
+set it as default again afterwards.
+
+## Neovim
+
+On first launch lazy.nvim clones all plugins. Open `:Lazy` to see progress
+and `:Lazy update` to update them. Plugin versions are pinned in
+`config/nvim/lazy-lock.json`; commit that file after updating.
+
+**Python provider.** UltiSnips needs `pynvim`. The config looks for a
+dedicated virtualenv first, so it doesn't depend on whichever Python is active:
+
+```bash
+uv venv ~/.local/share/nvim/python-host
+uv pip install --python ~/.local/share/nvim/python-host/bin/python pynvim
+```
+
+Check it with `:checkhealth provider`.
+
+**Language servers.** Servers are enabled only if their executable is on
+`PATH`; missing ones produce a "not found" message at startup. To install all
+of them:
+
+```bash
+brew install lua-language-server pyright ruff bash-language-server yaml-language-server
+npm install -g vim-language-server
+```
+
+Keybindings are documented in [NVIM_KEYBINDINGS.md](./NVIM_KEYBINDINGS.md) and
+a longer walkthrough is in [NVIM_STUDY_GUIDE.md](./NVIM_STUDY_GUIDE.md).
+
+## Day-to-day use
+
+**Changing a config.** Because configs are symlinks, edit them in place
+(`~/.config/nvim/...`, `~/.zshrc`) or in `~/dot_files`; it's the same file.
+Commit from `~/dot_files` when you're happy with it.
+
+**Pulling changes on another machine.** `git pull` in `~/dot_files`. Re-run
+`install.sh` only if new top-level configs were added.
+
+**Syncing unlinked configs back.** If a config on the machine is a real file
+rather than a symlink (for example, an app overwrote the link),
+`~/scripts/update.sh` copies it into the repo. It backs up the repo's version
+to `backups/update_<timestamp>/` first. Linked configs are skipped.
+
+**Switching prompts.**
+
+```bash
+toggle            # switch between Starship and Powerlevel10k
 toggle starship
-exec zsh
-
-# Switch back to Powerlevel10k anytime
 toggle p10k
-exec zsh
+check-prompt      # show which one is active
+exec zsh          # apply
 ```
 
-> 📘 **Full Guide**: See [STARSHIP_GUIDE.md](/config/STARSHIP_GUIDE.md) for installation, configuration, and customization details
+See [config/STARSHIP_GUIDE.md](./config/STARSHIP_GUIDE.md) for Starship
+configuration.
 
----
+## Scripts
 
-## Structure
+| Script | What it does |
+| --- | --- |
+| `install.sh` | Links configs, dotfiles, aliases and `~/scripts`; installs three Zsh plugins |
+| `update.sh` | Copies unlinked system configs back into the repo, with backups |
+| `install_zsh_plugins.sh` | Installs missing Oh My Zsh plugins (run by `install.sh`) |
+| `health_check.sh` | Reports broken symlinks and missing dependencies |
+| `check_tools.sh` | Lists recommended CLI tools that aren't installed |
+| `fix_nested.sh` | Fixes accidental `config/<name>/<name>` nesting from bad copies |
+| `iterm_open_in_nvim.sh` | Used by iTerm2 for `⌘`-click to Neovim |
 
-```
-dot_files/
-│
-├── config/                 # mirrors ~/.config
-│   ├── alacritty/
-│   ├── kitty/
-│   ├── wezterm/
-│   ├── ghostty/
-│   ├── nvim/
-│   ├── starship.toml           # Starship prompt configuration
-├───├── STARSHIP_GUIDE.md       # Starship configuration and usage guide
-│   └── ...                     # other app configs
-│
-├── home/                       # dotfiles in ~ (not ~/.config)
-│   ├── .bashrc
-│   ├── .zshrc
-│   ├── .p10k.zsh
-│   ├── .gitconfig
-│   ├── .aliases
-│   └── ...
-│
-├── scripts/                    # helper scripts
-│   ├── install.sh              # links all configs, dotfiles, and scripts; ensures Zsh plugins installed
-│   ├── update.sh               # syncs system configs and plugins back into the repo with backups
-│   ├── install_zsh_plugins.sh  # installs missing Zsh plugins (syntax highlighting, history search)
-│   ├── health_check.sh         # verifies symlinks and checks dependencies
-│   ├── check_tools.sh          # checks for recommended CLI tools
-│   └── fix_nested.sh           # flattens accidental nested directories
-│
-├── shell/                      # shell configuration
-│   ├── linux_aliases.sh        # custom aliases (linked to ~/.aliases)
-│   └── prompt_switcher.sh      # Starship/P10k toggle functions
-│
-├── QUICKSTART.md               # 5-minute setup guide
-├── DEPENDENCIES.md             # required and optional dependencies
-├── NVIM_STUDY_GUIDE.md         # comprehensive Neovim usage guide
-└── README.md
-```
+## Troubleshooting
 
----
+**`git@github.com: Permission denied (publickey)` during plugin installs.**
+Your SSH key isn't loaded. On macOS, run
+`ssh-add --apple-use-keychain ~/.ssh/id_ed25519` once and add
+`UseKeychain yes` and `AddKeysToAgent yes` under `Host *` in `~/.ssh/config`
+so it survives restarts.
 
-## Setup
+**`Failed to load python3 host` in Neovim.** `pynvim` isn't installed for the
+Python Neovim is using. Create the virtualenv described under
+[Neovim](#neovim).
 
-Clone into your home directory:
+**`Expect nvim version X, but your current nvim version is Y`.** The check in
+`config/nvim/init.lua` wants an exact match. Update `expected_version` there
+after upgrading Neovim.
 
-```bash
-git clone git@github.com:Zayan-Mohamed/dot_files.git ~/dot_files
-cd ~/dot_files
-```
+## Other docs
 
----
+- [QUICKSTART.md](./QUICKSTART.md): shorter setup notes
+- [DEPENDENCIES.md](./DEPENDENCIES.md): required and optional tools
+- [MODERN_CLI_TOOLS.md](./MODERN_CLI_TOOLS.md): bat, fd, delta, yazi and others
 
-> **Warning**
-> This repo is designed for **your personal setup**.
-> Always review scripts before running them on a new machine.
+## License
 
-### 1. Link configs
-
-Run the main install script:
-
-```bash
-~/dot_files/scripts/install.sh
-```
-
-This will:
-
-- Symlink all `~/.config/*` directories
-- Symlink home dotfiles in `~/dot_files/home/`
-- Symlink your scripts folder to `~/scripts`
-- Ensure required Oh My Zsh plugins (`zsh-syntax-highlighting` and `zsh-history-substring-search`) are installed
-- Safely remove any existing conflicting files or symlinks
-
----
-
-### 2. Update repo from system
-
-Whenever you make changes to your configs on the system, run:
-
-```bash
-~/dot_files/scripts/update.sh
-```
-
-This will:
-
-- Backup your current repo files to a timestamped folder in `dot_files/backups/`
-- Sync `~/.config/*` and tracked dotfiles back into the repo
-- Sync Oh My Zsh custom plugins
-- Keep scripts and `.p10k.zsh` up-to-date
-
----
-
----
-
-## � Quick Commands
-
-### Check System Health
-
-```bash
-~/scripts/health_check.sh    # Verify symlinks and essential tools
-~/scripts/check_tools.sh     # Check for recommended modern CLI tools
-```
-
-### Common Tasks
-
-```bash
-~/scripts/install.sh         # Initial setup or re-link configs
-~/scripts/update.sh          # Sync changes back to repo
-source ~/.zshrc              # Reload shell configuration
-```
-
----
-
-## �📚 Documentation
-
-### 📖 Guides
-
-- **[QUICKSTART.md](./QUICKSTART.md)** - Get started in 5 minutes
-- **[DEPENDENCIES.md](./DEPENDENCIES.md)** - All required and optional dependencies
-- **[NVIM_KEYBINDINGS.md](./NVIM_KEYBINDINGS.md)** - Complete keybindings reference for Neovim
-- **[STARSHIP_GUIDE.md](./config/STARSHIP_GUIDE.md)** - Starship installation, configuration, and customization guide
-
-> 💡 **Prompt Freedom**: Both Powerlevel10k and Starship are fully supported. Switch between them instantly with `toggle`!
-
-### Neovim Study Guide
-
-A comprehensive guide to using the Neovim configuration efficiently is available at:
-
-**[NVIM_STUDY_GUIDE.md](./NVIM_STUDY_GUIDE.md)**
-
-This guide includes:
-
-- **Core Keybindings** - Essential shortcuts and leader key mappings
-- **File Navigation & Search** - FZF-Lua fuzzy finding and nvim-tree usage
-- **Text Editing Superpowers** - vim-sandwich, commentary, yanky, and advanced motions
-- **LSP & Code Intelligence** - Code navigation, refactoring, and autocompletion
-- **Git Integration** - Gitsigns, Fugitive, and visual diff tools
-- **Buffer & Window Management** - Efficient multi-file workflows
-- **Advanced Navigation** - Hop.nvim, folding, and custom text objects
-- **Productivity Plugins** - Complete overview of all 80+ plugins
-- **6-Week Learning Path** - Structured approach to mastery
-- **Practice Exercises** - Hands-on scenarios to build muscle memory
-
-Perfect for both beginners learning Neovim and experienced users wanting to leverage the full power of this configuration.
-
----
-
-## 🎯 Features
-
-### Terminals
-
-- **Alacritty** - GPU-accelerated, highly configurable
-- **Kitty** - Advanced features with ligatures
-- **Ghostty** - Modern, native terminal
-- **WezTerm** - GPU-accelerated with Lua scripting, pane/tab management, and modern keybindings
-
-### Shell (Zsh)
-
-- **Dual Prompt Themes** - Seamlessly switch between:
-  - **Starship** - Rust-powered, 40+ language/tool detection, blazing fast
-  - **Powerlevel10k** - Feature-rich Zsh theme with instant prompt
-- **Syntax highlighting** as you type
-- **Autosuggestions** from command history
-- **Smart history** shared across all sessions
-- **Modern aliases** for common tasks
-- **One-command switching** - Toggle prompts without conflicts
-
-### Editor (Neovim)
-
-- 80+ plugins pre-configured
-- LSP support for Python, Lua, Bash, YAML, Vim
-- Fuzzy finding with FZF-lua
-- Git integration with Fugitive, Gitsigns
-- Treesitter syntax highlighting
-- See full guide in [NVIM_STUDY_GUIDE.md](./NVIM_STUDY_GUIDE.md)
-
----
-
-### Notes
-
-- The install script is **idempotent** — you can run it multiple times safely.
-- Plugin installer (`install_zsh_plugins.sh`) runs automatically during linking but only installs missing plugins.
-- Designed for fully reproducible setups on fresh machines.
+MIT. See [LICENSE](./LICENSE).

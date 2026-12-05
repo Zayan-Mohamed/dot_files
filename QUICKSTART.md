@@ -1,295 +1,90 @@
-# Quick Start Guide 🚀
+# Quick start
 
-Get up and running with your dot_files in 5 minutes!
+The shortest path to a working setup on a fresh Linux machine. For macOS, or
+for an explanation of each step, see the [README](./README.md).
 
----
+## 1. Install the basics
 
-## 📦 Prerequisites
+```bash
+sudo apt install git zsh
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+```
 
-- **Git** - For cloning the repository
-- **Zsh** - Your shell (most Linux distros have it)
-- **Neovim** (optional but recommended)
+Make sure your SSH key is added to GitHub. The repo's `.gitconfig` sends all
+GitHub traffic over SSH.
 
----
-
-## ⚡ Installation
-
-### 1. Clone the Repository
+## 2. Clone and install
 
 ```bash
 git clone git@github.com:Zayan-Mohamed/dot_files.git ~/dot_files
-cd ~/dot_files
-```
-
-### 2. Run the Installer
-
-```bash
-./scripts/install.sh
-```
-
-This will:
-
-- Create symlinks for all configs in `~/.config/`
-- Link dotfiles from `home/` to `~/`
-- Install Zsh plugins (syntax highlighting, autosuggestions)
-- Link scripts to `~/scripts/`
-
-### 3. Restart Your Shell
-
-```bash
-exec zsh
-```
-
-Done! Your terminal is now configured. 🎉
-
----
-
-## 🔍 What You Get
-
-### Terminal Enhancements
-
-- **Powerlevel10k** theme with beautiful prompts
-- **Syntax highlighting** as you type
-- **Autosuggestions** from history
-- **Smart history** shared across sessions
-
-### Modern Aliases
-
-- `ll` - List files with icons (using eza)
-- `cat` - Syntax highlighting (using bat, if installed)
-- `gs` - Git status
-- `glog` - Pretty git log
-- Type `alias` to see all available shortcuts
-
-### Neovim
-
-- 80+ plugins pre-configured
-- LSP support (Python, Lua, Bash, more)
-- Fuzzy finding with FZF
-- See [NVIM_STUDY_GUIDE.md](./NVIM_STUDY_GUIDE.md) for details
-
----
-
-## 🛠️ Common Tasks
-
-### Update Your Configs
-
-After modifying any config file on your system:
-
-```bash
-~/scripts/update.sh
-```
-
-This syncs changes back into the repository.
-
-### Check System Health
-
-Verify all symlinks and dependencies:
-
-```bash
-~/scripts/health_check.sh
-```
-
-### Install Recommended Tools
-
-See what modern CLI tools you're missing:
-
-```bash
-~/scripts/check_tools.sh
-```
-
-### Edit Configuration
-
-#### Neovim
-
-```bash
-nvim ~/.config/nvim/init.lua
-```
-
-#### Zsh
-
-```bash
-nvim ~/.zshrc
-source ~/.zshrc  # Reload immediately
-```
-
-#### Aliases
-
-```bash
-nvim ~/.aliases
-source ~/.aliases  # Reload immediately
-```
-
-#### Git
-
-```bash
-nvim ~/.gitconfig
-```
-
----
-
-## 🎨 Customization
-
-### Terminal Colors
-
-Each terminal has its own config:
-
-- **Alacritty**: `~/.config/alacritty/alacritty.toml`
-- **Kitty**: `~/.config/kitty/kitty.conf`
-- **Ghostty**: `~/.config/ghostty/config`
-
-### Zsh Theme
-
-To customize Powerlevel10k:
-
-```bash
-p10k configure
-```
-
-### Add Your Own Aliases
-
-Edit `~/.aliases` and add:
-
-```bash
-alias myalias="my command"
-```
-
-Then reload:
-
-```bash
-source ~/.aliases
-```
-
----
-
-## 📚 Essential Commands
-
-### File Navigation
-
-```bash
-ll          # List files with details
-la          # List all files (including hidden)
-lt          # List by modification time
-..          # Go up one directory
-...         # Go up two directories
-```
-
-### Git Shortcuts
-
-```bash
-gs          # git status (short)
-ga          # git add
-gc "msg"    # git commit -m "msg"
-gp          # git push
-gpl         # git pull
-glog        # pretty git log
-```
-
-### Docker
-
-```bash
-dps         # docker ps
-dcu         # docker-compose up -d
-dcd         # docker-compose down
-dcl         # docker-compose logs -f
-```
-
-### System
-
-```bash
-reload      # Reload zsh config
-cleanup     # Clean apt packages
-sysupdate   # Update system packages
-```
-
----
-
-## 🐛 Troubleshooting
-
-### Symlinks Not Working?
-
-Re-run the installer:
-
-```bash
 ~/dot_files/scripts/install.sh
 ```
 
-### Zsh Plugins Missing?
+`install.sh` deletes existing files at each link target without backing them
+up. Copy anything you want to keep (`~/.zshrc`, `~/.gitconfig`,
+`~/.config/nvim`) first.
 
-Install manually:
+## 3. Install what the scripts don't
 
-```bash
-~/dot_files/scripts/install_zsh_plugins.sh
-```
-
-### Neovim Issues?
-
-Check health:
+`.zshrc` uses Powerlevel10k and zsh-autosuggestions, which `install.sh` does
+not install:
 
 ```bash
-nvim --headless "+checkhealth" "+qa"
+ZSH_CUSTOM=${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}
+git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$ZSH_CUSTOM/themes/powerlevel10k"
+git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
 ```
 
-### Permission Denied on Scripts?
-
-Make them executable:
+## 4. Start a new shell and check
 
 ```bash
-chmod +x ~/dot_files/scripts/*.sh
+exec zsh
+~/scripts/health_check.sh
+~/scripts/check_tools.sh
 ```
 
----
+Open `nvim` once to let it install its plugins. Language servers and the
+Python provider are covered in [DEPENDENCIES.md](./DEPENDENCIES.md).
 
-## 🔑 Key Files
+## Aliases
 
-| File                   | Purpose                   |
-| ---------------------- | ------------------------- |
-| `~/.zshrc`             | Zsh configuration         |
-| `~/.aliases`           | Custom command aliases    |
-| `~/.gitconfig`         | Git configuration         |
-| `~/.config/nvim/`      | Neovim configuration      |
-| `~/.config/alacritty/` | Alacritty terminal config |
-| `~/.config/kitty/`     | Kitty terminal config     |
+Defined in `shell/linux_aliases.sh` (linked to `~/.aliases`). Run `alias` to
+list everything.
 
----
+| Alias | Runs |
+| --- | --- |
+| `ll` / `la` / `lt` | `eza` long list / all files / sorted by modified time |
+| `..` / `...` | `cd ..` / `cd ../..` |
+| `cat` | `bat --style=plain --paging=never` |
+| `gs` / `ga` / `gc "msg"` | `git status` / `git add` / `git commit -m "msg"` |
+| `gp` / `gpl` | `git push` / `git pull` |
+| `glog` | `git log --oneline -10` |
+| `dps` | `docker ps` |
+| `dcu` / `dcd` / `dcl` | `docker-compose up -d` / `down` / `logs -f` |
+| `reload` | `source ~/.zshrc` |
+| `sysupdate` | `apt update && apt upgrade -y && apt autoremove -y` (Debian/Ubuntu) |
+| `cleanup` | `apt autoremove && apt clean` (Debian/Ubuntu) |
 
-## 📖 Learn More
+## Where things are
 
-- **Neovim Keybindings**: [NVIM_KEYBINDINGS.md](./NVIM_KEYBINDINGS.md) ⭐ **NEW!**
-- **Neovim Guide**: [NVIM_STUDY_GUIDE.md](./NVIM_STUDY_GUIDE.md)
-- **Enhancement Plan**: [ENHANCEMENT_PLAN.md](./ENHANCEMENT_PLAN.md)
-- **Dependencies**: [DEPENDENCIES.md](./DEPENDENCIES.md)
-- **Full README**: [README.md](./README.md)
+| File | Edit to change |
+| --- | --- |
+| `~/.zshrc` | Shell setup, plugins, prompt |
+| `~/.aliases` | Aliases |
+| `~/.gitconfig` | Git settings |
+| `~/.config/nvim/` | Neovim |
+| `~/.config/starship.toml` | Starship prompt |
+| `~/.p10k.zsh` | Powerlevel10k prompt (or run `p10k configure`) |
+| `~/.config/{ghostty,kitty,alacritty,wezterm}/` | Terminals |
 
----
+These are symlinks into `~/dot_files`, so changes show up in the repo
+immediately. Commit them from there.
 
-## 🎯 Next Steps
+## If something is wrong
 
-1. **Explore aliases**: Type `alias` to see all shortcuts
-2. **Learn Neovim**: Read the study guide
-3. **Install tools**: Run `~/scripts/check_tools.sh`
-4. **Customize**: Make it your own!
-
----
-
-## 💡 Pro Tips
-
-1. **Use fuzzy finding**: Press `Ctrl+R` to search history
-2. **Tab completion**: Zsh has smart completions for almost everything
-3. **Learn one alias per day**: Don't overwhelm yourself
-4. **Check `which-key` in Neovim**: Press `<Space>` and wait to see commands
-5. **Keep configs in sync**: Run `update.sh` regularly
-
----
-
-## 🤝 Getting Help
-
-- Check the health check: `~/scripts/health_check.sh`
-- Read the documentation files
-- Review git history to see what changed: `git log`
-
-Happy coding! 🚀
-
----
-
-_Generated: December 15, 2025_
+- Broken links: run `~/dot_files/scripts/install.sh` again.
+- Missing Zsh plugins: run `~/dot_files/scripts/install_zsh_plugins.sh`, then
+  repeat step 3.
+- Neovim errors: run `:checkhealth` inside Neovim, and see Troubleshooting in
+  the [README](./README.md#troubleshooting).
+- `Permission denied` running a script: `chmod +x ~/dot_files/scripts/*.sh`.
