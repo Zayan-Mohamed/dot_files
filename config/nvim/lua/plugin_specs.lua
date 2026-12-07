@@ -65,7 +65,8 @@ local plugin_specs = {
   },
   {
     "nvim-treesitter/nvim-treesitter",
-    event = { "BufReadPost", "BufNewFile" },
+    branch = "main",
+    lazy = false, -- main branch does not support lazy-loading
     build = ":TSUpdate",
     priority = 1000, -- Load treesitter first
     dependencies = {
@@ -86,7 +87,9 @@ local plugin_specs = {
     "3rd/image.nvim",
     event = "VeryLazy",
     opts = {
-      backend = "kitty", -- kitty, ueberzug, or wezterm
+      -- iTerm2 supports sixel but not the kitty graphics protocol (Ghostty/Kitty/WezTerm use kitty)
+      backend = vim.env.TERM_PROGRAM == "iTerm.app" and "sixel" or "kitty",
+      processor = "magick_cli", -- uses the ImageMagick CLI (brew install imagemagick); no luarocks needed
       integrations = {
         markdown = {
           enabled = true,
@@ -103,7 +106,7 @@ local plugin_specs = {
       window_overlap_clear_enabled = true,
       window_overlap_clear_ft_ignore = { "cmp_menu", "cmp_docs", "" },
     },
-    version = "1.1.0", -- pin to stable version
+    version = "1.*", -- 1.2+ supports the magick_cli processor
   },
   {
     "benlubas/molten-nvim",
